@@ -89,6 +89,7 @@ use vectorcraft_ui_egui::graphics::GraphicsLoss;
 use vectorcraft_ui_egui::picks::PickRequest;
 use vectorcraft_ui_egui::{FilePick, Services, UiState, VectorcraftApp};
 
+mod control_server;
 mod file_picker;
 mod modifiers;
 
@@ -280,6 +281,11 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
                 // only visible effect would be losing the brand mark. It is a Windows/Linux
                 // switch, so the Android build holds it off.
                 app.session.prefs.system_title_bar = false;
+                let (control_rx, control_ok) = control_server::start(control_server::DEFAULT_PORT, cc.egui_ctx.clone());
+                app = app.with_control(control_rx);
+                if control_ok {
+                    app.status(format!("AI Control Server ready on 127.0.0.1:{}", control_server::DEFAULT_PORT));
+                }
                 let loss = GraphicsLoss::default();
                 if let Some(rs) = &cc.wgpu_render_state {
                     let info = rs.adapter.get_info();
